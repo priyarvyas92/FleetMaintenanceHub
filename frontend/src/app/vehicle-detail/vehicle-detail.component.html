@@ -1,0 +1,117 @@
+<div class="page">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">🚛</span>
+        <span class="brand-name">FleetMaintenanceHub</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <button class="back-link" (click)="goBack()">← Back to Dashboard</button>
+
+    @if (loading()) {
+      <div class="state-msg">Loading…</div>
+    }
+
+    @if (error()) {
+      <div class="error-banner">⚠️ {{ error() }}</div>
+    }
+
+    @if (vehicle(); as v) {
+      <!-- Vehicle info card -->
+      <div class="vehicle-card">
+        <div class="vehicle-card-header">
+          <div>
+            <h1 class="vehicle-title">{{ v.year }} {{ v.make }} {{ v.model }}</h1>
+            <span class="plate-chip">{{ v.licensePlate }}</span>
+          </div>
+          <span class="status-badge" [ngClass]="v.status === 'Active' ? 'status-active' : 'status-inactive'">
+            {{ v.status }}
+          </span>
+        </div>
+        <div class="vehicle-meta">
+          <div class="meta-item">
+            <span class="meta-label">VIN</span>
+            <span class="meta-value vin">{{ v.vin }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Mileage</span>
+            <span class="meta-value">{{ v.mileage | number }} mi</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Avg MPG</span>
+            <span class="meta-value">{{ v.averageMpg }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Work orders section -->
+      <div class="section-header">
+        <h2 class="section-title">Work Orders <span class="count-badge">{{ workOrders().length }}</span></h2>
+        <button class="btn-primary" (click)="showAddForm.set(!showAddForm())">
+          {{ showAddForm() ? '✕ Cancel' : '+ New Work Order' }}
+        </button>
+      </div>
+
+      <!-- Add work order form -->
+      @if (showAddForm()) {
+        <form class="add-form" (ngSubmit)="submitWorkOrder()" #wof="ngForm">
+          <div class="form-row">
+            <div class="field">
+              <label>Title *</label>
+              <input type="text" [(ngModel)]="newOrder.title" name="title" required placeholder="e.g. Oil Change" />
+            </div>
+            <div class="field">
+              <label>Priority</label>
+              <select [(ngModel)]="newOrder.priority" name="priority">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <textarea [(ngModel)]="newOrder.description" name="description" rows="2"
+              placeholder="Describe the work needed…"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" [disabled]="wof.invalid">Create Work Order</button>
+          </div>
+        </form>
+      }
+
+      <!-- Work orders list -->
+      @if (!loading() && workOrders().length === 0) {
+        <div class="empty-state">No work orders yet for this vehicle.</div>
+      }
+
+      <div class="orders-list">
+        @for (order of workOrders(); track order.id) {
+          <div class="order-row">
+            <div class="order-left">
+              <div class="order-title">{{ order.title }}</div>
+              <div class="order-desc">{{ order.description }}</div>
+              <div class="order-meta">
+                <span class="priority-badge" [ngClass]="priorityClass(order.priority)">{{ order.priority }}</span>
+                <span class="order-date">Updated {{ order.updatedAt | date: 'MMM d, y' }}</span>
+              </div>
+            </div>
+            <div class="order-right">
+              <select class="status-select" [ngClass]="statusClass(order.status)"
+                [value]="order.status"
+                (change)="changeStatus(order, $any($event.target).value)">
+                <option value="Open">Open</option>
+                <option value="InProgress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+              <button class="delete-btn" (click)="deleteWorkOrder(order.id)" title="Delete">🗑</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>

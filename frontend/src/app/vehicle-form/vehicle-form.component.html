@@ -1,0 +1,75 @@
+<div class="page">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">🚛</span>
+        <span class="brand-name">FleetMaintenanceHub</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <button class="back-link" (click)="cancel()">← Back to Dashboard</button>
+    <h1 class="page-title">Add Vehicle</h1>
+
+    @if (error()) {
+      <div class="error-banner">⚠️ {{ error() }}</div>
+    }
+
+    <form class="form-card" (ngSubmit)="submit()" #f="ngForm">
+      <div class="form-row">
+        <div class="field">
+          <label>Make *</label>
+          <input type="text" [(ngModel)]="form.make" name="make" required placeholder="e.g. Ford" />
+        </div>
+        <div class="field">
+          <label>Model *</label>
+          <input type="text" [(ngModel)]="form.model" name="model" required placeholder="e.g. F-150" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Year *</label>
+          <input type="number" [(ngModel)]="form.year" name="year" required min="1900" max="2100" />
+        </div>
+        <div class="field">
+          <label>Status *</label>
+          <select [(ngModel)]="form.status" name="status">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>License Plate *</label>
+          <input type="text" [(ngModel)]="form.licensePlate" name="licensePlate" required placeholder="e.g. ABC-1234" />
+        </div>
+        <div class="field">
+          <label>VIN *</label>
+          <input type="text" [(ngModel)]="form.vin" name="vin" required placeholder="17-character VIN" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Mileage (mi)</label>
+          <input type="number" [(ngModel)]="form.mileage" name="mileage" min="0" />
+        </div>
+        <div class="field">
+          <label>Average MPG</label>
+          <input type="number" [(ngModel)]="form.averageMpg" name="averageMpg" min="0" step="0.1" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="submitting() || f.invalid">
+          {{ submitting() ? 'Saving…' : 'Add Vehicle' }}
+        </button>
+      </div>
+    </form>
+  </main>
+</div>

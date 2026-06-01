@@ -1,0 +1,64 @@
+<div class="page">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">🚛</span>
+        <span class="brand-name">FleetMaintenanceHub</span>
+      </div>
+      <button class="btn-primary" (click)="addVehicle()">+ Add Vehicle</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <h1 class="page-title">Fleet Dashboard</h1>
+    <p class="page-sub">{{ vehicles().length }} vehicle{{ vehicles().length === 1 ? '' : 's' }} registered</p>
+
+    @if (loading()) {
+      <div class="state-msg">Loading vehicles…</div>
+    }
+
+    @if (error()) {
+      <div class="error-banner">⚠️ {{ error() }}</div>
+    }
+
+    @if (!loading() && !error() && vehicles().length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon">🚗</span>
+        <p>No vehicles yet. Add your first vehicle to get started.</p>
+        <button class="btn-primary" (click)="addVehicle()">Add Vehicle</button>
+      </div>
+    }
+
+    <div class="cards-grid">
+      @for (v of vehicles(); track v.id) {
+        <div class="vehicle-card" (click)="openVehicle(v.id)">
+          <div class="card-header">
+            <span class="card-title">{{ v.year }} {{ v.make }} {{ v.model }}</span>
+            <span class="status-badge" [ngClass]="v.status === 'Active' ? 'status-active' : 'status-inactive'">
+              {{ v.status }}
+            </span>
+          </div>
+          <div class="card-body">
+            <div class="card-row">
+              <span class="label">Plate</span>
+              <span class="value">{{ v.licensePlate }}</span>
+            </div>
+            <div class="card-row">
+              <span class="label">VIN</span>
+              <span class="value vin">{{ v.vin }}</span>
+            </div>
+            <div class="card-row">
+              <span class="label">Mileage</span>
+              <span class="value">{{ v.mileage | number }} mi</span>
+            </div>
+            <div class="card-row">
+              <span class="label">Avg MPG</span>
+              <span class="value">{{ v.averageMpg }}</span>
+            </div>
+          </div>
+          <div class="card-footer">View Work Orders →</div>
+        </div>
+      }
+    </div>
+  </main>
+</div>
